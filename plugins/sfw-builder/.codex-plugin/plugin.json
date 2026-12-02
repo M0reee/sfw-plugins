@@ -1,0 +1,17 @@
+{
+  "name": "sfw-builder",
+  "version": "0.1.0",
+  "description": "在公司的应用里办事、打开应用，负责人还能用一份规格搭新应用；身份就是你登录 SFW 的这个人",
+  "author": { "name": "SFW" },
+  "license": "Proprietary",
+  "keywords": ["SFW-builder", "应用", "搭应用", "Frappe", "审批"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "SFW-builder",
+    "developerName": "SFW",
+    "shortDescription": "在公司的应用里办事；负责人还能一句话搭新应用",
+    "longDescription": "装好后，SFW 的 AI 能以你本人的身份在公司的应用里查、建、提交、作废记录，能打开应用给你看；公司负责人还能用一份规格搭新应用、改已有应用。每家公司有自己的站点，第一次用时自动开好（约一分钟），谁能看、谁能办、谁来批都按你在 SFW 里的部门、岗位和上下级算，不用另外的账号密码。",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"]
+  }
+}
