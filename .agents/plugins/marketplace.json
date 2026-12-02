@@ -33,6 +33,12 @@
       "source": { "source": "local", "path": "./plugins/sfw-builder" },
       "policy": { "installation": "AVAILABLE", "authentication": "ON_USE" },
       "category": "Productivity"
+    },
+    {
+      "name": "frappe",
+      "source": { "source": "local", "path": "./plugins/frappe" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_USE" },
+      "category": "Productivity"
     }
   ]
 }
