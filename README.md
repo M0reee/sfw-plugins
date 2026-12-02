@@ -14,3 +14,7 @@ SFW 官方插件市场 `sfw-official`。格式和 Codex 官方插件目录（ope
 
 SFW 从 `SFW_OFFICIAL_MARKET_GIT` 环境变量或设置项 `plugins.official_git` 指定的地址拉取；拉不到时用安装包里自带的快照。
 SFW 仓库里的 `src/sfw/plugins/sfw-official/` 是安装包自带的那份，发版前要和这里保持一致。
+
+## Frappe
+
+Codex 可以通过 `frappe@sfw-official` 连接标准 Frappe 站点，建表、配置工作流和读写记录。参见 [安装和配置](plugins/frappe/README.md)。
