@@ -32,6 +32,9 @@ def exercise(call, site):
         request_fields = [
             {"fieldname": "request_subject", "fieldtype": "Data", "label": "Subject", "reqd": 1},
             {"fieldname": "request_lines", "fieldtype": "Table", "label": "Items", "options": child},
+            # A native field avoids the separately stored Custom Field Frappe creates by default.
+            {"fieldname": "workflow_state", "fieldtype": "Link", "label": "Workflow State",
+             "options": "Workflow State", "read_only": 1},
         ]
         call("builder_save_doctype", name=request, fields=request_fields)
         resources.append(("DocType", vendor))
@@ -83,7 +86,9 @@ def exercise(call, site):
         call("builder_save_doctype", name=request, fields=[note])
         assert site.get("DocType", request)["modified"] == before["modified"]
         doc = call("builder_get_doctype", name=request)
-        assert [field["fieldname"] for field in doc["fields"]] == ["request_subject", "request_lines", "request_note"]
+        assert [field["fieldname"] for field in doc["fields"]] == [
+            "request_subject", "request_lines", "workflow_state", "request_note",
+        ]
         assert call("builder_list_records", doctype=request, fields=["name", "workflow_state"]) == [
             {"name": record, "workflow_state": approved},
         ]
@@ -95,6 +100,11 @@ def exercise(call, site):
                     site.request("DELETE", site.resource(doctype, name))
             except Exception as error:
                 errors.append(f"{doctype} {name}: {error}")
+        try:
+            if site.get("Custom Field", f"{request}-workflow_state", optional=True) is not None:
+                errors.append(f"Workflow state field for {request} is still present")
+        except Exception as error:
+            errors.append(f"Could not verify workflow state field cleanup: {error}")
         if errors:
             print("Frappe cleanup failed: " + "; ".join(errors), file=sys.stderr)
             if sys.exc_info()[0] is None:
