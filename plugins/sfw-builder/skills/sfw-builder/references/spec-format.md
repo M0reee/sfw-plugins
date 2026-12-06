@@ -18,7 +18,7 @@
 
 - `app.key`：小写英文标识。`app.name`：给人看的中文名。`app.module`：英文模块名。
 - `roles`：这个系统里有哪几种人。不能用系统自带的 `Guest`、`All`、`Administrator`、`System Manager`、`Desk User`。
-- `flow`、`home`、`samples` 可以不写。
+- `flow`（或 `flows`）、`home`、`samples` 可以不写。
 
 ## types：有哪些东西
 
@@ -45,9 +45,10 @@
 | `choice` | 下拉单选 | `options`: ["西部", "中部"] |
 | `link` | 指向另一个类型的一条记录 | `to`: 类型名 |
 | `rows` | 一张子表 | `to`: 一个 `child: true` 的类型名 |
+| `file` / `image` | 附件 / 图片（要真上传，只填一个地址存不进） | |
 | `section` / `column` | 版面：分节 / 分栏 | 只要 `label`（可不写），不要 `key` |
 
-可选开关：`required`（必填）、`unique`（不许重复）、`readonly`（只读）、`list`（在列表和子表里显示这一列）、`default`（勾选字段写 `0` 或 `1`；日期不能写“今天”）。
+可选开关：`required`（必填）、`unique`（不许重复）、`readonly`（只读：界面上不能填，经接口也写不进；新建时塞的值会被清回 `default`，改已有的直接拒；值由 `derive` 算）、`list`（在列表和子表里显示这一列）、`default`（勾选字段写 `0` 或 `1`；日期不能写“今天”）。
 
 ### link 字段按条件筛：filter
 
@@ -135,9 +136,11 @@
 
 - `states` 第一个是起点。
 - `ends`：哪几个状态是终点（结局），比如 `["可下单", "已驳回"]`。不写就只有最后一个是终点。终点不能再有往外走的步骤；单据到了终点就锁住，谁都改不了（管理员也不行）。
+- `locked`：锁住但还能往下走的状态，比如 `["已提交"]`。在这里字段谁都不能改（管理员也不行），只能点从它出发的按钮（作废、红冲）；那些按钮 `ask` 要填的字段例外。终点和锁住的单都不能删（管理员也不行），要撤回就走流程。
+- 几种单据各有自己的流程（采购单、收货单都要锁）：顶层写 `flows`（一个列表，每项一个类型的流程，写法同 `flow`），不写 `flow`。一个类型只能有一个流程。
 - 每一步：从哪个状态、按钮上写什么（`do`）、到哪个状态、谁能点（`by`）。
 - `needs`：哪些审查过了才能点。
-- `when`：按钮出现的条件，只能用 `doc.字段` 和比较、`and`/`or`/`not`，不能用上面那些函数。勾选字段是 0 或 1，直接写 `doc.urgent` 或 `not doc.urgent`。可以比较任何字段，包括自动计算出来的（如 `doc.total > 5000`）。同一个状态可以有几个按钮，用不同的 `when` 分流（比如金额大的转总经理、小的直接批完），同一个状态里按钮名要不同；不同状态的按钮可以同名（比如每一级都叫“驳回”）。
+- `when`：按钮出现的条件，只能用 `doc.字段` 和比较、`and`/`or`/`not`，不能用上面那些函数。勾选字段是 0 或 1，直接写 `doc.urgent` 或 `not doc.urgent`。可以比较任何字段，包括自动计算出来的（如 `doc.total > 5000`）。同一个状态可以有几个按钮，用不同的 `when` 分流；**同一个按钮也可以按条件去不同的地方**：写几步 `from`、`do` 相同、`to` 不同的步骤，每一步都写 `when`（比如「提交」：金额 ≥ 1000 去待审批，< 1000 直接已提交）。这几步的 `ask` 要一样，审批步骤不能分流。不同状态的按钮可以同名（比如每一级都叫“驳回”）。
 - `ask`：点这个按钮时弹框要人填的字段，比如 `"ask": ["reject_reason"]`。不填不能点过去。这些字段不要再写进 `when`，不然按钮不会出现。
 
 ## home：首页
@@ -148,7 +151,7 @@
  "shortcuts": ["Shipment Plan", "Listing"]}
 ```
 
-`numbers` 是数字卡（数有几条），`shortcuts` 是入口。
+`numbers` 是数字卡，默认数有几条；写 `"sum": "amount"` 就把这一列加起来（数字或金额字段）。`filters` 的值写 `"@me"` 是当前登录人（只能用在 `owner` 建单人、`sfw_approver_user` 待谁审批上，比如「待我审批」`{"sfw_approver_user": "@me"}`），写 `"@today"` 是今天（只能用在日期字段上）。`shortcuts` 是入口。
 
 ## samples：样例数据
 
@@ -202,7 +205,7 @@ flow 每一步的 `by` 也可以写成这样的条件（比如 `"by": "doc.sfw_r
   {"by": "position:厂长", "when": "num(doc.hours) > 8"}]}
 ```
 
-flow 里标一步 `"approve": true`（比如 待审批 → 已批准）。进入审批状态时按 chain 算出审批人：`manager`（直属上级，再写一次就是再上一级）、`dept_leader`、`owner`、`position:岗位名`、`person:人员编号`。本人不能批自己（自动往上一级），同一人不批两次，找不到就交老板。只有当前这一级的审批人本人能点，AI 账号永远不能批。多级时一级一级来，最后一级批完才进下一个状态。审批人会在小秘里收到提醒。
+flow 里标一步 `"approve": true`（比如 待审批 → 已批准）。进入审批状态时按 chain 算出审批人：`manager`（直属上级，再写一次就是再上一级）、`dept_leader`、`owner`、`position:岗位名`、`person:人员编号`、`field:字段`（单上记的那个人，person 字段）、`field:关联字段.字段`（单上关联的那条记录里记的人，比如 `field:store.manager` 是这家门店的店长）。本人不能批自己（自动往上一级），同一人不批两次，找不到就交老板。只有当前这一级的审批人本人能点，AI 账号永远不能批。多级时一级一级来，最后一级批完才进下一个状态。审批人会在小秘里收到提醒。
 
 ### notify：发到小秘
 
@@ -227,6 +230,8 @@ SFW 的 AI 经 Frappe 自带的 MCP（`/api/v2/mcp` 的 `call_method`）调用 `
 ### 表达式新增
 
 - `hours_between(开始, 结束)`：相差几小时（一位小数）。
+- `today`（`'2026-12-06'`）、`now`（`'2026-12-06 14:30:00'`）、`me`（当前登录人在 SFW 的人员编号，Frappe 里自己建的账号是 `None`）、`my_user`（当前登录账号）：`derive`、`stages` 里都能用，比如 `{"set": "filed_on", "to": "doc.filed_on or today"}`。`my_user` 在 `access`、`by`、`who` 里也能用。
+- 只读单据、`my_user`、`today` 的条件（比如 `doc.workflow_state not in ['已作废']`），对 Frappe 里自己建的账号（不在 SFW）也照常判；用到 `me`、`my_role`、`in_dept` 这些 SFW 身份的条件，对这种账号一律不成立。
 - 查询条件支持比较：`count('SC Schedule', resource=doc.resource, planned_start__lt=doc.planned_end, planned_end__gt=doc.planned_start)`（`__lt` `__lte` `__gt` `__gte`）。
 
 ## 在 Frappe 里自己拼（不写代码）

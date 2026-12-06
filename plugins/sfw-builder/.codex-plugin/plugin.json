@@ -1,6 +1,6 @@
 {
   "name": "sfw-builder",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "用 Codex 在标准 Frappe 站点搭应用，或在 SFW 里使用公司应用",
   "author": { "name": "SFW" },
   "license": "Proprietary",
