@@ -1,10 +1,10 @@
 {
   "mcpServers": {
-    "sfw-builder": {
+    "frappe-builder": {
       "command": "python3",
       "args": ["./mcp/server.py"],
       "cwd": ".",
-      "env_vars": ["SFW_BUILDER_CONFIG", "FRAPPE_PLUGIN_CONFIG"],
+      "env_vars": ["FRAPPE_BUILDER_CONFIG", "SFW_BUILDER_CONFIG", "FRAPPE_PLUGIN_CONFIG"],
       "startup_timeout_sec": 20,
       "tool_timeout_sec": 180
     }

@@ -15,6 +15,7 @@ SFW 官方插件市场 `sfw-official`。格式和 Codex 官方插件目录（ope
 SFW 从 `SFW_OFFICIAL_MARKET_GIT` 环境变量或设置项 `plugins.official_git` 指定的地址拉取；拉不到时用安装包里自带的快照。
 SFW 仓库里的 `src/sfw/plugins/sfw-official/` 是安装包自带的那份，发版前要和这里保持一致。
 
-## SFW-builder
+## 搭应用的两个插件
 
-通过 `sfw-builder@sfw-official` 在 Codex 里搭建 Frappe 应用。[安装和配置](plugins/sfw-builder/README.md)
+- `sfw-builder`：只在 SFW 里用，以公司账号的身份使用和搭建公司应用。[说明](plugins/sfw-builder/README.md)
+- `frappe-builder`：在任意 Codex 里搭标准 Frappe 应用，连你自己的站点，不依赖 SFW。[安装和配置](plugins/frappe-builder/README.md)

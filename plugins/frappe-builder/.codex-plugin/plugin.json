@@ -1,0 +1,18 @@
+{
+  "name": "frappe-builder",
+  "version": "0.1.0",
+  "description": "在任意 Codex 里用自然语言在标准 Frappe 站点搭业务表、审批流和工作区",
+  "author": { "name": "SFW" },
+  "license": "Proprietary",
+  "keywords": ["Frappe", "搭应用", "审批", "工作区", "builder"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Frappe-builder",
+    "developerName": "SFW",
+    "shortDescription": "在 Codex 里搭 Frappe 应用",
+    "longDescription": "用自然语言建 Frappe 的业务表、审批流程和工作区。直接调用标准 Frappe API，用你配置的站点地址和 API 密钥，不依赖 SFW。",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"]
+  }
+}

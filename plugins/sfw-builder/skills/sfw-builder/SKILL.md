@@ -1,20 +1,13 @@
 ---
 name: sfw-builder
-description: 在 Codex 里直接搭建标准 Frappe 应用的表、审批流和工作区，或在 SFW 里以公司身份使用已有应用。
+description: 在 SFW 里以公司账号的身份使用和搭建公司应用（只在 SFW 里用；在其他 Codex 里搭 Frappe 应用请用 frappe-builder）。
 ---
 
 # SFW-builder
 
-## 在 Codex 搭建 Frappe 应用
+只在 SFW 里使用。在其他 Codex 里搭 Frappe 应用请用 `frappe-builder` 插件，这里没有那些工具。
 
-使用这个插件的 `builder_*` MCP 工具。先调用 `builder_status` 确认目标 Frappe 站点。用户可以直接描述要做的应用。根据需求把字段、角色、状态和动作填进工具参数。
-
-1. 改已有表时用 `builder_get_doctype` 查看字段和权限。用 `builder_save_doctype` 建表或新增字段。先建子表，再建包含它的主表。`Link` 和 `Table` 的 `options` 填目标 DocType 的名称。
-2. 有审批需求时用 `builder_save_workflow` 设置状态和流转。第一个状态为草稿。需要在审批中提交或作废时，先把业务表设成可提交，再使用对应的 `doc_status`。审批角色用站点上已有的角色。
-3. 用 `builder_save_app` 创建工作区，把主表加入入口。默认只对当前 Frappe 用户可见。用户要求共享时再设置 `public`，按需要用 `roles` 限定可见范围。表和记录的读写权限仍按 DocType 的角色设置执行。
-4. 用 `builder_list_records` 验证现有记录。需要录入或审批时调用 `builder_create_record` 或 `builder_run_transition`。完成后把工作区链接交给用户，用有权访问的 Frappe 账号在浏览器打开。
-
-## 在 SFW 使用公司应用
+## 使用公司应用
 
 公司的 Frappe 应用（`sfw_<应用>`）直接继承 SFW 的身份和组织：谁能看、谁能办、谁来批，全按这个人在 SFW 里的部门、岗位和上下级算。你用 `scripts/sfwb.py` 去办，它向 SFW 要一张一次性的身份凭条再登录，没有任何密码。
 

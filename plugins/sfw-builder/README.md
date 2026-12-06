@@ -1,47 +1,13 @@
-# 在 Codex 中使用 SFW-builder
+# SFW-builder
 
-SFW-builder 可以把业务需求搭成 Frappe 的表单、审批流和工作区。Codex 版直接调用标准 Frappe API，需要 Python 3.9 或更新版本和一个 Frappe 站点。
+只在 SFW 里使用。以当前登录的公司账号的身份使用和搭建公司的应用：谁能看、谁能办、谁来批，全按这个人在 SFW 里的部门、岗位和上下级算。没有密码和 API 密钥，身份来自 SFW 本机签发的一次性凭条。
+
+每家公司有自己的站点，第一次用时自动开站，约一分钟。
 
 ## 安装
 
-如果 Codex 还没有 `sfw-official` 市场，先添加它。
+在 SFW 的插件市场里安装 `sfw-builder`。SFW 没登录公司账号时用不了，技能会提示先登录。
 
-```sh
-codex plugin marketplace add https://github.com/M0reee/sfw-plugins.git
-```
+## 不在 SFW 里？
 
-安装插件。已安装 0.1.0 时，先刷新市场再运行安装命令。
-
-```sh
-codex plugin marketplace upgrade sfw-official
-codex plugin add sfw-builder@sfw-official
-```
-
-## 连接 Frappe
-
-在 Frappe 为有相应权限的用户生成 API Key 和 API Secret。把站点地址和凭据保存在本机 `~/.config/frappe-codex/config.json`，文件权限设为 `600`。也可以用环境变量 `SFW_BUILDER_CONFIG` 指向另一个配置。远程站点使用 HTTPS。
-
-```json
-{
-  "url": "https://frappe.example.com",
-  "api_key": "YOUR_API_KEY",
-  "api_secret": "YOUR_API_SECRET"
-}
-```
-
-## 搭建应用
-
-在新 Codex 会话里输入「用 SFW-builder 搭一个采购申请应用，记录申请内容和金额，包含草稿和已批准两种状态」。Codex 会按照你的需求建表、配置标准审批流、建立工作区入口。
-
-- 建表、配置审批的能力取决于 API 用户在 Frappe 的角色。
-- 工作区默认属于当前 API 用户。需要团队入口时，在需求里说明要共享给哪些角色。共享工作区的 API 用户需要 Frappe 的 `Workspace Manager` 角色。工作区可见性和记录权限分别由 Frappe 管理。
-- 打开插件给出的链接时，在浏览器里使用有权访问该工作区的 Frappe 账号。
-- 在 SFW 客户端使用公司应用时，由客户端提供公司身份。
-
-## 集成测试
-
-在仓库根目录运行测试。请使用可丢弃的标准 Frappe 站点和拥有 `System Manager` 角色的 API 用户。测试会创建并清理带独立前缀的工作区、审批流、表和记录。
-
-```sh
-SFW_BUILDER_CONFIG=/path/to/test-config.json python3 tests/sfw-builder/test_builder.py
-```
+在其他 Codex 里用自然语言搭 Frappe 应用，请安装 `frappe-builder`，它连你自己配置的 Frappe 站点，不依赖 SFW。两个插件互不依赖，也可以同时装。
