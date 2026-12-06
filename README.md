@@ -18,7 +18,3 @@ SFW 仓库里的 `src/sfw/plugins/sfw-official/` 是安装包自带的那份，�
 ## SFW-builder
 
 通过 `sfw-builder@sfw-official` 在 Codex 里搭建 Frappe 应用。[安装和配置](plugins/sfw-builder/README.md)
-
-## Frappe
-
-Codex 可以通过 `frappe@sfw-official` 连接标准 Frappe 站点，建表、配置工作流和读写记录。参见 [安装和配置](plugins/frappe/README.md)。
