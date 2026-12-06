@@ -12,7 +12,7 @@ key is fetched fresh for each command and never printed.
     sfwb.py query <doctype> [json filters]
     sfwb.py contact <person_id> <about> [reason]   ask that person's 小秘 for help
     sfwb.py log
-    sfwb.py check <spec.json> | plan <spec.json> | apply <spec.json>   building: company owner only
+    sfwb.py check <spec.json> | plan <spec.json> | apply <spec.json>   building: anyone in the company; an existing app only by its builder or the owner
 
 Which site this skill talks to is pinned in config.json next to SKILL.md ({"frappe_url", "aud"}); SFWB_FRAPPE_URL /
 SFWB_AUD override it. The aud is never taken from the site itself: a slip asked for the wrong aud could be replayed
