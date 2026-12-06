@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from uuid import uuid4
 
-SERVER = Path(__file__).resolve().parents[2] / "plugins/sfw-builder/mcp/server.py"
+SERVER = Path(__file__).resolve().parents[2] / "plugins/frappe-builder/mcp/server.py"
 sys.path.insert(0, str(SERVER.parent))
 from server import Site  # noqa: E402
 
@@ -109,12 +109,12 @@ def exercise(call, site):
             print("Frappe cleanup failed: " + "; ".join(errors), file=sys.stderr)
             if sys.exc_info()[0] is None:
                 raise RuntimeError("Frappe fixture cleanup failed")
-    print("SFW-builder built a native Frappe app, approved a record, and could retry without duplicates.")
+    print("Frappe-builder built a native Frappe app, approved a record, and could retry without duplicates.")
 
 
 def main():
-    if "SFW_BUILDER_CONFIG" not in os.environ:
-        raise SystemExit("Set SFW_BUILDER_CONFIG to the configuration for a disposable Frappe site.")
+    if "FRAPPE_BUILDER_CONFIG" not in os.environ:
+        raise SystemExit("Set FRAPPE_BUILDER_CONFIG to the configuration for a disposable Frappe site.")
     with subprocess.Popen([sys.executable, str(SERVER)], stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, text=True) as process:
         request_id = 0
@@ -137,7 +137,7 @@ def main():
 
         try:
             server = request("initialize", {"protocolVersion": "2025-06-18"})
-            assert server["serverInfo"]["name"] == "sfw-builder"
+            assert server["serverInfo"]["name"] == "frappe-builder"
             assert len(request("tools/list", {})["tools"]) == 8
             exercise(call, Site())
         finally:

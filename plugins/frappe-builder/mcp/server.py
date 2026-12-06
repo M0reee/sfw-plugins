@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SFW-builder's Codex interface for a standard Frappe site."""
+"""Frappe-builder: an MCP interface to a standard Frappe site, for any Codex."""
 
 import json
 import os
@@ -11,7 +11,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
-VERSION = "0.2.0"
+VERSION = "0.1.0"
 DEFAULT_CONFIG = "~/.config/frappe-codex/config.json"
 NUMERIC_PERMISSIONS = {"read", "write", "create", "delete", "submit", "cancel", "amend"}
 
@@ -45,7 +45,8 @@ def frappe_error(raw):
 
 class Site:
     def __init__(self):
-        path = Path(os.environ.get("SFW_BUILDER_CONFIG") or
+        path = Path(os.environ.get("FRAPPE_BUILDER_CONFIG") or
+                    os.environ.get("SFW_BUILDER_CONFIG") or
                     os.environ.get("FRAPPE_PLUGIN_CONFIG") or DEFAULT_CONFIG).expanduser()
         try:
             config = json.loads(path.read_text(encoding="utf-8"))
@@ -369,7 +370,7 @@ def handle(message):
         supported = {"2024-11-05", "2025-03-26", "2025-06-18"}
         requested = params.get("protocolVersion")
         return {"protocolVersion": requested if requested in supported else "2025-06-18",
-                "capabilities": {"tools": {}}, "serverInfo": {"name": "sfw-builder", "version": VERSION}}
+                "capabilities": {"tools": {}}, "serverInfo": {"name": "frappe-builder", "version": VERSION}}
     if method == "tools/list":
         return {"tools": [
             {"name": name, "description": description, "inputSchema": schema, "annotations": {

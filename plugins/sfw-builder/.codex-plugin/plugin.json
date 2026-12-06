@@ -1,18 +1,28 @@
 {
   "name": "sfw-builder",
-  "version": "0.3.0",
-  "description": "用 Codex 在标准 Frappe 站点搭应用，或在 SFW 里使用公司应用",
-  "author": { "name": "SFW" },
+  "version": "0.4.0",
+  "description": "在 SFW 里以公司账号的身份使用、搭建公司应用",
+  "author": {
+    "name": "SFW"
+  },
   "license": "Proprietary",
-  "keywords": ["SFW-builder", "应用", "搭应用", "Frappe", "审批"],
+  "keywords": [
+    "SFW-builder",
+    "应用",
+    "搭应用",
+    "审批",
+    "公司"
+  ],
   "skills": "./skills/",
-  "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "SFW-builder",
     "developerName": "SFW",
-    "shortDescription": "在 Codex 搭 Frappe 应用，在 SFW 办公司事务",
-    "longDescription": "在 Codex 里用自然语言搭建 Frappe 的业务表、审批流程和工作区。在 SFW 里以当前公司账号的身份使用公司的应用，权限按公司组织和岗位执行。",
+    "shortDescription": "在 SFW 办公司事务、搭公司应用",
+    "longDescription": "在 SFW 里以当前公司账号的身份使用和搭建公司的应用，权限按公司组织和岗位执行。只在 SFW 里使用；在其他 Codex 里搭 Frappe 应用请用 frappe-builder。",
     "category": "Productivity",
-    "capabilities": ["Read", "Write"]
+    "capabilities": [
+      "Read",
+      "Write"
+    ]
   }
 }
