@@ -153,7 +153,7 @@ SFW 公司模式、记忆开着时，会话里有 `memocore_search`、`memocore_
 ## 在 SFW 里
 
 - SFW 聊天只显示 Markdown 的标题、表格、引用块、代码块、链接。画不了 mermaid；工具返回在界面上只是折叠的 JSON，用户不会看。所以不贴 mermaid，不把 JSON 原样贴给用户，调 `ontology_trace` 时不加 `view`。
-- **确认卡。** 每次调用 Ontology 的工具，SFW 会弹一张确认卡。`ontology_trace`、`ontology_resolve`、`ontology_status` 只读，`ontology_report` 只写"待核"，`ontology_submit` 交的只照文件原来的分享给人看：这五个卡上有"始终允许"就选它。`ontology_fetch`（取原件）不一样：请用户每次看清是哪份文件再点允许，不要选"始终允许"。
+- **确认卡。** 每次调用 Ontology 的工具，SFW 会弹一张确认卡。`ontology_trace`、`ontology_resolve`、`ontology_status` 只读，`ontology_report` 只写"待核"，`ontology_submit` 交的只照文件原来的分享给人看：这五个卡上有"始终允许"就选它。`ontology_fetch`（取原件）不一样：请用户每次看清是哪份文件再点允许，不要选"始终允许"。`ontology_mcp_call`（代调别的系统）的卡也不选"始终允许"：读和写是同一张卡。
 - **取原件时工具说"Ontology 不存原件"**：只说"没取到《文件名》"。图上文档点的 path 不是这台电脑上的路径，不要抄给用户当文件位置；不改用别的连接器去找；他要的是内容，用原文片段回答。有 hints 才按 hints 去取。以后取到了，照工具返回里的链接写，不自己编路径。
 - **返回里有 `hints` 时**（建议用飞书、ERP 的连接器取正文）：手上有对应的连接器才用，`args` 照抄，一两次就停。不要用应用身份列文件夹：正文只按 Ontology 给的单个文件编号去取。连接器带回图上没有的文件，不说名字，也不去读。
 - **连不上时。** 工具报错：把报错那句话换成大白话告诉用户，再调一次 `ontology_status` 看通不通。还是不通：告诉用户"这次没经过 Ontology，没问到"，这不等于没有。不要改用飞书或别的连接器自己翻文件夹。**工具不成就停，不绕路**：同一个工具连着两次不成（连不上、被退回改不好、请求太大）：停下，照实告诉用户没问到或没交上。只用会话里这六个 Ontology 工具：不自己启动连接程序（`ontology-bridge`），不用命令行、脚本去调 Ontology；不翻 SFW 自己的库、进程环境、凭条和别的会话；不为了交上去复制、改名、挪动用户的文件。
