@@ -10,8 +10,11 @@ key is fetched fresh for each command and never printed.
     sfwb.py actions <app>
     sfwb.py run <app> <action> [json]  runs as your AI account, by the app's tiers
     sfwb.py query <doctype> [json filters]
+    sfwb.py sheets <app>               the printable forms an app has
+    sfwb.py sheet <app> <sheet> <record> <folder>   saves that record's form as an Excel file in the folder
     sfwb.py contact <person_id> <about> [reason]   ask that person's 小秘 for help
     sfwb.py log
+    sfwb.py spec <app> <folder>        saves the spec an existing app is built from as <folder>/<app>.json, to change it
     sfwb.py check <spec.json> | plan <spec.json> | apply <spec.json>   building: anyone in the company; an existing app only by its builder or the owner
 
 Which site this skill talks to is pinned in config.json next to SKILL.md ({"frappe_url", "aud"}); SFWB_FRAPPE_URL /
@@ -170,7 +173,7 @@ def site_slip():
 		FRAPPE = cached
 		return cached, text
 	view = _directory_call("/api/method/sfw_components.tenancy.enter", {"slip": text})
-	if view is None:           # 不是目录站：frappe_url 就是公司自己的站点（老的单站点装法）
+	if view is None or view.get("status") == "here":   # 不是目录站：frappe_url 就是公司自己的站点（单站点装法）
 		return FRAPPE, text
 	waited = 0
 	while view.get("status") == "preparing" and waited < 180:
@@ -257,6 +260,34 @@ def as_ai(dotted, **params):
 	return _frappe_json("POST", "/api/method/" + dotted, body, headers=ai_headers()).get("message")
 
 
+def _safe_name(sent, ext):
+	"""The file name a site sent, cut down to a plain name ending in `ext`: the site picks neither the folder nor the kind of file."""
+	name = re.sub(r'[\\/:*?"<>|\x00-\x1f]', " ", os.path.basename((sent or "").replace("\\", "/"))).strip(" .") or "sheet"
+	return name if name.lower().endswith(ext) else name + ext
+
+
+def _download(path, query, folder, ext):
+	"""Save what the site sends for `path` into `folder`, under the name the site gives it, as an `ext` file."""
+	if not os.path.isdir(folder):
+		raise Failure(f"没有这个文件夹：{folder}")
+	req = urllib.request.Request(FRAPPE + path + "?" + urllib.parse.urlencode(query), headers=ai_headers())
+	try:
+		with urllib.request.build_opener(_NoRedirect).open(req, timeout=120) as r:
+			raw = r.read()
+			star = re.search(r"filename\*=UTF-8''([^;]+)", r.headers.get("Content-Disposition", ""), re.I)
+			sent = urllib.parse.unquote(star.group(1)) if star else r.headers.get_filename()
+	except urllib.error.HTTPError as e:
+		raise Failure(_server_message(e.read()) or f"Frappe 答复 {e.code}") from None
+	except urllib.error.URLError as e:
+		raise Failure(f"连不上 Frappe（{FRAPPE}）：{e.reason}") from None
+	target = os.path.join(folder, _safe_name(sent, ext))
+	tmp = target + ".part"
+	with open(tmp, "wb") as f:
+		f.write(raw)
+	os.replace(tmp, target)   # a newer copy of the same sheet takes the old one's place whole
+	return target, len(raw)
+
+
 def _json_arg(args, i, default):
 	if len(args) <= i:
 		return default
@@ -308,6 +339,18 @@ def main(argv):
 		if not args:
 			raise Failure("用法：query <类型> [筛选 JSON]")
 		return as_ai("sfw_components.ontology.query", doctype=args[0], filters=_json_arg(args, 1, {}))
+	if cmd == "sheets":
+		if not args:
+			raise Failure("用法：sheets <应用>")
+		return as_ai("sfw_components.sheet.list_sheets", app=args[0])
+	if cmd == "sheet":
+		if len(args) < 4:
+			raise Failure("用法：sheet <应用> <表> <记录号> <存到哪个文件夹>")
+		query = {"app": args[0], "sheet": args[1], "name": args[2]}
+		path, size = _download("/api/method/sfw_components.sheet.xlsx", query, args[3], ".xlsx")
+		return {"ok": True, "file": path, "bytes": size,
+		        "view": "/api/method/sfw_components.sheet.view?" + urllib.parse.urlencode(query),
+		        "next": "告诉他文件存在哪。要给他看，用 open 打开 view 这个路径。"}
 	if cmd == "contact":
 		if len(args) < 2:
 			raise Failure("用法：contact <人员编号> <要办的事> [原因]")
@@ -315,6 +358,20 @@ def main(argv):
 		             reason=args[2] if len(args) > 2 else "")
 	if cmd == "log":
 		return as_ai("sfw_components.actions.my_log")
+	if cmd == "spec":
+		if len(args) < 2:
+			raise Failure("用法：spec <应用> <存到哪个文件夹>")
+		if not re.fullmatch(r"[a-z][a-z0-9_]{0,39}", args[0]):
+			raise Failure("应用名是小写英文，比如 order_scheduling")
+		if not os.path.isdir(args[1]):
+			raise Failure(f"没有这个文件夹：{args[1]}")
+		got = as_ai("sfw_components.builder.spec", app=args[0])
+		target = os.path.join(args[1], args[0] + ".json")
+		with open(target + ".part", "w", encoding="utf-8") as f:
+			json.dump(got["spec"], f, ensure_ascii=False, indent=1)
+		os.replace(target + ".part", target)
+		return {"ok": True, "file": target, "version": got.get("version"),
+		        "next": "在这个文件上改，再 check、plan，他同意了再 apply。"}
 	if cmd in ("check", "plan", "apply"):
 		return as_ai("sfw_components.builder." + cmd, spec=_spec(args),
 		             **({"message": "在 SFW 对话里搭建"} if cmd == "apply" else {}))
